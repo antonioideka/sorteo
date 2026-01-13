@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sorteo 1-365</title>
+    <style>
+        body { font-family: sans-serif; background: #111; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: #222; padding: 40px; border-radius: 20px; text-align: center; border: 2px solid #444; }
+        #numero { font-size: 80px; color: #00ff00; margin: 20px 0; font-weight: bold; }
+        button { padding: 15px 30px; font-size: 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 10px; }
+        button:active { background: #0056b3; }
+        .info { margin-top: 20px; color: #888; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>Sorteo 1 al 365</h2>
+        <div id="numero">?</div>
+        
+        <button id="btn" onclick="ejecutarSorteo()">SORTEAR AHORA</button>
+        
+        <div class="info">Restantes: <span id="cont">365</span></div>
+        <br>
+        <button onclick="localStorage.clear(); location.reload();" style="background:none; color:red; font-size:12px; border:1px solid red; padding:5px;">RESETEAR TODO</button>
+    </div>
+
+    <script>
+        // Forzamos la inicialización inmediata
+        let lista = JSON.parse(localStorage.getItem('bolsa_365'));
+        if (!lista || lista.length === 0) {
+            lista = Array.from({length: 365}, (_, i) => i + 1);
+            localStorage.setItem('bolsa_365', JSON.stringify(lista));
+        }
+        document.getElementById('cont').innerText = lista.length;
+
+        function ejecutarSorteo() {
+            const btn = document.getElementById('btn');
+            const display = document.getElementById('numero');
+            const contDisplay = document.getElementById('cont');
+
+            // Bloquear botón para evitar doble clic
+            btn.disabled = true;
+
+            let giros = 0;
+            const animacion = setInterval(() => {
+                display.innerText = Math.floor(Math.random() * 365) + 1;
+                giros++;
+
+                if (giros > 10) {
+                    clearInterval(animacion);
+                    
+                    // Lógica de descarte
+                    let actuales = JSON.parse(localStorage.getItem('bolsa_365'));
+                    
+                    if (actuales.length > 0) {
+                        const index = Math.floor(Math.random() * actuales.length);
+                        const elegido = actuales.splice(index, 1)[0];
+
+                        // Guardar y mostrar
+                        display.innerText = elegido;
+                        localStorage.setItem('bolsa_365', JSON.stringify(actuales));
+                        contDisplay.innerText = actuales.length;
+                    } else {
+                        display.innerText = "FIN";
+                    }
+                    
+                    btn.disabled = false;
+                }
+            }, 50);
+        }
+    </script>
+</body>
+</html>
