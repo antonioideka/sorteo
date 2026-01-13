@@ -1,0 +1,2 @@
+# sorteo
+Sorteo kassandra
